@@ -14,4 +14,10 @@ struct RenderSettings
 {
     uint32_t width = 800;
     uint32_t height = 600;
+
+    static constexpr uint32_t MIN_WIDTH = 16;
+    static constexpr uint32_t MAX_WIDTH = 1920;
+    
+    static constexpr uint32_t MIN_HEIGHT = 16;
+    static constexpr uint32_t MAX_HEIGHT = 1080;
 };

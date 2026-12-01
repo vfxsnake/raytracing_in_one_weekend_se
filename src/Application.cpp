@@ -76,6 +76,19 @@ void Application::mainLoop()
 {
     while (!glfwWindowShouldClose(window_))
     {   
+        if(
+            framebuffer_.getWidth() != static_cast<int>(renderSettings_.width) ||
+            framebuffer_.getHeight() != static_cast<int>(renderSettings_.height)
+        )
+        {
+            framebuffer_ = Framebuffer(
+                static_cast<int>(renderSettings_.width),
+                static_cast<int>(renderSettings_.height)
+            );
+            drawTextPattern(); // Temporary patter to display
+            displayPipeline_->resize(renderSettings_.width, renderSettings_.height);
+        }
+
         glfwPollEvents();
         imguiLayer_->beginFrame();
         

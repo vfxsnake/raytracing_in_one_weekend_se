@@ -242,6 +242,20 @@ void DisplayPipeline::drawFrame(const Framebuffer& framebuffer)
 }
 
 
+void DisplayPipeline::resize(uint32_t width, uint32_t height)
+{
+    context_.getLogicalDevice().waitIdle();
+    textureWidth_ = width;
+    textureHeight_ = height;
+    
+    ImGui_ImplVulkan_RemoveTexture(imguiDescriptorSet_);
+
+    createTexture();
+    createStagingBuffer();
+    createImGuiDescriptorSet();
+}
+
+
 vk::DescriptorSet DisplayPipeline::getImGuiDescriptorSet() const
 {
     return imguiDescriptorSet_;

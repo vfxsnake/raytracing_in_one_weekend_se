@@ -19,7 +19,7 @@ the reference it will be validated against. *The Next Week* and *The Rest of You
 
 ## Current status
 
-**As of 2026-11-26 — Phase 0 in progress: the framebuffer is displayed only through a dockable ImGui render-view panel (1:1, centered, wheel zoom); view and render parameters live in settings structs owned by `Application`; the Controls panel is complete (resolution fields, zoom %, zoom ratio, zoom reset); live render-resolution changes are next.**
+**As of 2026-11-27 — Phase 0 in progress: the framebuffer is displayed only through a dockable ImGui render-view panel (1:1, centered, wheel zoom); view and render parameters live in settings structs owned by `Application`; the Controls panel is complete; live render resolution is half done (clamped input, framebuffer recreated on change) — the display texture resize is next.**
 
 - **Setup: complete.** Template applied; Snake Engine added as a submodule; display seed (Vulkan
   framebuffer upload + fullscreen quad, gradient test pattern) copied from
@@ -36,8 +36,10 @@ the reference it will be validated against. *The Next Week* and *The Rest of You
   frame loop into a `RenderView` class that owns its zoom state; clean on WSL and Windows. A `ControlPanel` class
   (collapsing "Render Settings" / "Render View Settings" sections: resolution input, zoom in percent, zoom ratio,
   zoom reset) is complete; parameters live in settings structs (`ViewSettings`, `RenderSettings`,
-  `src/settings/Settings.h`) owned by `Application` and edited by `RenderView` / `ControlPanel` by reference. Next: live
-  render-resolution changes (recreate the framebuffer and its texture), then the progressive display.
+  `src/settings/Settings.h`) owned by `Application` and edited by `RenderView` / `ControlPanel` by reference. Live render
+  resolution in progress: the resolution input is clamped (16–1920 × 16–1080) and the main loop recreates and refills
+  the framebuffer when the requested size changes. Next: `DisplayPipeline::resize()` (texture, staging buffer, ImGui
+  descriptor set), then the progressive display.
 - **Chapters 2–13: not started.**
 
 Known gaps: none yet.
@@ -98,7 +100,7 @@ git clone --recurse-submodules https://github.com/vfxsnake/raytracing_in_one_wee
   cmake -S . -B build -G "Visual Studio 17 2022" -A x64
   cmake --build build --config Release
   ctest --test-dir build -C Release
-  cd build && Release\RayTracingInOneWeekendSE.exe
+  cd build && Release\RayTracingInOneWeekendSE.exe && cd ..
   ```
 
 Run the executable from the build directory — `assets/` and `imgui.ini` are resolved against the working

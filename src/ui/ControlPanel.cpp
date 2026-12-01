@@ -1,6 +1,7 @@
 #include "ControlPanel.h"
 
 #include <imgui.h>
+#include <algorithm>
 
 #include "settings/Settings.h"
 
@@ -38,6 +39,18 @@ void ControlPanel::draw()
             )
         )
         {
+            _resolution_pair[0] = std::clamp(
+                _resolution_pair[0],
+                static_cast<int>(RenderSettings::MIN_WIDTH), // calling directly the const expression values from RenderSettings struct
+                static_cast<int>(RenderSettings::MAX_WIDTH) 
+            );
+
+            _resolution_pair[1] = std::clamp(
+                _resolution_pair[1],
+                static_cast<int>(RenderSettings::MIN_HEIGHT),
+                static_cast<int>(RenderSettings::MAX_HEIGHT) 
+            );
+
             renderSettings_.width = static_cast<uint32_t>(_resolution_pair[0]);
             renderSettings_.height = static_cast<uint32_t>(_resolution_pair[1]);
         }

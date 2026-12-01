@@ -22,6 +22,7 @@ public:
     );
     
     void drawFrame(const Framebuffer& framebuffer);
+    void resize(uint32_t width, uint32_t height);
 
     vk::DescriptorSet getImGuiDescriptorSet() const;
 
