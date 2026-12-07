@@ -15,6 +15,8 @@ struct RenderSettings
     uint32_t width = 800;
     uint32_t height = 600;
 
+    int bucket_size = 16;
+
     static constexpr uint32_t MIN_WIDTH = 16;
     static constexpr uint32_t MAX_WIDTH = 1920;
     

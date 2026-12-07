@@ -19,13 +19,13 @@ the reference it will be validated against. *The Next Week* and *The Rest of You
 
 ## Current status
 
-**As of 2026-11-27 — Phase 0 in progress: the framebuffer is displayed only through a dockable ImGui render-view panel (1:1, centered, wheel zoom); view and render parameters live in settings structs owned by `Application`; the Controls panel is complete; live render resolution is half done (clamped input, framebuffer recreated on change) — the display texture resize is next.**
+**As of 2026-12-07 — Phase 0 in progress: the ImGui render view is complete (dockable 1:1 render-view panel with zoom, Controls panel, live render resolution); the progressive display is under way — `BucketScheduler` (worker pool on an atomic ticket counter) and `BucketRenderer` (`src/renderer/`, bucket grid + per-bucket pixel loop) are implemented and build clean; wiring them into `Application` comes next.**
 
 - **Setup: complete.** Template applied; Snake Engine added as a submodule; display seed (Vulkan
   framebuffer upload + fullscreen quad, gradient test pattern) copied from
   [tiny_render_se](https://github.com/vfxsnake/tiny_render_se) at its Phase 0.4 commit. Builds and shows the gradient on WSL and Windows.
 - **Phase 0 — Progressive display: in progress.** Milestone 0.1 (the framebuffer shown in a docked
-  Dear ImGui render-view window with dockable control panels) started: ImGui `v1.93.0-docking` fetched and
+  Dear ImGui render-view window with dockable control panels) complete: ImGui `v1.93.0-docking` fetched and
   built as a library on WSL and Windows; an `ImGuiLayer` class (context + GLFW/Vulkan backend lifetime,
   per-frame begin / record hooks) is wired into the frame loop; a pass-through dockspace covers the window
   and the layout persists in `imgui.ini` — clean start and exit on WSL and Windows. The framebuffer texture is
@@ -37,9 +37,16 @@ the reference it will be validated against. *The Next Week* and *The Rest of You
   (collapsing "Render Settings" / "Render View Settings" sections: resolution input, zoom in percent, zoom ratio,
   zoom reset) is complete; parameters live in settings structs (`ViewSettings`, `RenderSettings`,
   `src/settings/Settings.h`) owned by `Application` and edited by `RenderView` / `ControlPanel` by reference. Live render
-  resolution in progress: the resolution input is clamped (16–1920 × 16–1080) and the main loop recreates and refills
-  the framebuffer when the requested size changes. Next: `DisplayPipeline::resize()` (texture, staging buffer, ImGui
-  descriptor set), then the progressive display.
+  resolution works: the input is clamped (16–1920 × 16–1080); on change the main loop recreates the framebuffer
+  and `DisplayPipeline::resize()` recreates the texture, staging buffer and ImGui descriptor set — clean on WSL and
+  Windows. Progressive display started: `src/scheduler/BucketScheduler` — a pool of `std::jthread`
+  workers (hardware threads − 2) takes job indices from an atomic counter, with cooperative stop. Split done and implemented (builds clean, not yet wired): the
+  scheduler is specialised for bucket rendering — constructed with a `BucketRenderer&`, `startRenderBuckets()` resets
+  its state and spawns workers that call `renderBucket(i)` (no `std::function` job: no second job type exists).
+  `BucketRenderer` (`src/renderer/`) holds the framebuffer and the injected per-pixel function, recomputes the bucket
+  grid in `updateBucketRenderer(bucket_size)`, and turns an index into a pixel rectangle clamped at the image border.
+  Next: wire both into `Application` (per-pixel test-pattern function, members, start in `run()`), then restart on
+  change and clean exit.
 - **Chapters 2–13: not started.**
 
 Known gaps: none yet.

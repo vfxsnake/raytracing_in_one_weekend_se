@@ -111,10 +111,12 @@ target_link_libraries(ImGui PUBLIC
 
 # ── Executable ────────────────────────────────────────────────────────────────
 add_executable(${PROJECT_NAME}
-    src/main.cpp
     src/Application.cpp
-    src/framebuffer/Framebuffer.cpp
     src/display/DisplayPipeline.cpp
+    src/framebuffer/Framebuffer.cpp
+    src/main.cpp
+    src/renderer/BucketRenderer.cpp
+    src/scheduler/BucketScheduler.cpp
     src/ui/ImGuiLayer.cpp
     src/ui/RenderView.cpp
     src/ui/ControlPanel.cpp
