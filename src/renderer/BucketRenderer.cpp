@@ -2,6 +2,8 @@
 
 #include <utility>
 #include <algorithm>
+#include <thread>
+#include <chrono>
 
 #include "framebuffer/Framebuffer.h"
 
@@ -38,6 +40,7 @@ int BucketRenderer::getBucketCount() const
 
 void BucketRenderer::renderBucket(int bucket_index)
 {
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
     int column_index = bucket_index % bucketsPerRow_;
     int row_index = bucket_index / bucketsPerRow_;
 

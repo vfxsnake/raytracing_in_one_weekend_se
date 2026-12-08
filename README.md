@@ -19,7 +19,7 @@ the reference it will be validated against. *The Next Week* and *The Rest of You
 
 ## Current status
 
-**As of 2026-12-07 — Phase 0 in progress: the ImGui render view is complete (dockable 1:1 render-view panel with zoom, Controls panel, live render resolution); the progressive display is under way — `BucketScheduler` (worker pool on an atomic ticket counter) and `BucketRenderer` (`src/renderer/`, bucket grid + per-bucket pixel loop) are implemented and build clean; wiring them into `Application` comes next.**
+**As of 2026-12-07 — Phase 0 in progress: the ImGui render view is complete (dockable 1:1 render-view panel with zoom, Controls panel, live render resolution); the progressive display is under way — `BucketScheduler` (worker pool on an atomic ticket counter) and `BucketRenderer` (`src/renderer/`, bucket grid + per-bucket pixel loop) are wired into `Application`: the test pattern now fills in bucket by bucket across the worker pool while the window stays responsive. Restart on resolution change comes next.**
 
 - **Setup: complete.** Template applied; Snake Engine added as a submodule; display seed (Vulkan
   framebuffer upload + fullscreen quad, gradient test pattern) copied from
@@ -45,8 +45,9 @@ the reference it will be validated against. *The Next Week* and *The Rest of You
   its state and spawns workers that call `renderBucket(i)` (no `std::function` job: no second job type exists).
   `BucketRenderer` (`src/renderer/`) holds the framebuffer and the injected per-pixel function, recomputes the bucket
   grid in `updateBucketRenderer(bucket_size)`, and turns an index into a pixel rectangle clamped at the image border.
-  Next: wire both into `Application` (per-pixel test-pattern function, members, start in `run()`), then restart on
-  change and clean exit.
+  Both are wired into `Application`: the per-pixel test pattern is a `const` member passed as a `[this]` lambda,
+  `run()` starts the pool and returns straight into the main loop, and the image fills in row by row of buckets
+  (a temporary 10 ms per-bucket delay makes it visible) on WSL. Next: restart on resolution change, then clean exit.
 - **Chapters 2–13: not started.**
 
 Known gaps: none yet.

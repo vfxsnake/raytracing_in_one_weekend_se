@@ -7,9 +7,12 @@
 #include <memory>
 
 #include "framebuffer/Framebuffer.h"
+#include "framebuffer/Color.h"
 #include "ui/RenderView.h"
 #include "ui/ControlPanel.h"
 #include "settings/Settings.h"
+#include "renderer/BucketRenderer.h"
+#include "scheduler/BucketScheduler.h"
 
 // forward declarations
 class VulkanContext;
@@ -32,6 +35,7 @@ private:
     void initVulkan();
 
     void drawTextPattern();
+    Color patternAtPixelCoord(int x, int y) const;
 
     static constexpr uint32_t WINDOW_WIDTH = 1600;
     static constexpr uint32_t WINDOW_HEIGHT = 900;
@@ -42,8 +46,12 @@ private:
     GLFWwindow* window_ = nullptr;
 
     Framebuffer framebuffer_;
+    BucketRenderer bucketRenderer_;
+    BucketScheduler bucketScheduler_;
     RenderView renderView_;
     ControlPanel controlPanel_;
+
+
 
     // vulkan unique pointer objects
     std::unique_ptr<VulkanContext> context_;

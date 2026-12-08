@@ -9,10 +9,19 @@
 
 #include "ui/ImGuiLayer.h"
 #include "display/DisplayPipeline.h"
-#include "framebuffer/Color.h"
+
 
 Application::Application() :
     framebuffer_(renderSettings_.width, renderSettings_.height),
+    bucketRenderer_(
+        framebuffer_, 
+        renderSettings_.bucketSize, 
+        [this](int x, int y)  // lambda function for calling the pattern function.
+        {
+            return patternAtPixelCoord(x,y);
+        }
+    ),
+    bucketScheduler_(bucketRenderer_),
     renderView_(viewSettings_),
     controlPanel_(renderSettings_, viewSettings_)
 {
@@ -35,7 +44,7 @@ Application::~Application()
 
 void Application::run()
 {
-    drawTextPattern();
+    bucketScheduler_.startRenderBuckets();
     mainLoop();
 }
 
@@ -127,4 +136,15 @@ void Application::drawTextPattern()
             framebuffer_.setPixel(x, y, color);
         }
     }
+}
+
+
+Color Application::patternAtPixelCoord(int x, int y) const
+{
+    return {
+        .r = static_cast<uint8_t>(255* x/ (framebuffer_.getWidth() -1)),
+        .g = static_cast<uint8_t>(255* y/ (framebuffer_.getHeight() -1)),
+        .b = 0,
+        .a = 255
+    };
 }
