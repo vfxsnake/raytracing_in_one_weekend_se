@@ -32,6 +32,7 @@ Application::Application() :
 
 Application::~Application()
 {
+    bucketScheduler_.stopRenderBuckets();
     context_->getLogicalDevice().waitIdle();
     displayPipeline_.reset();
     imguiLayer_.reset();
@@ -90,17 +91,35 @@ void Application::mainLoop()
             framebuffer_.getHeight() != static_cast<int>(renderSettings_.height)
         )
         {
+            bucketScheduler_.stopRenderBuckets();
             framebuffer_ = Framebuffer(
                 static_cast<int>(renderSettings_.width),
                 static_cast<int>(renderSettings_.height)
             );
-            drawTextPattern(); // Temporary patter to display
+            bucketRenderer_.updateBucketRenderer(renderSettings_.bucketSize);
+            bucketScheduler_.startRenderBuckets();
             displayPipeline_->resize(renderSettings_.width, renderSettings_.height);
         }
 
         glfwPollEvents();
         imguiLayer_->beginFrame();
         
+        // stoping rendering by escape key
+        if (ImGui::IsKeyPressed(ImGuiKey_Escape, false))
+        {
+            bucketScheduler_.stopRenderBuckets();
+        }
+        
+        // restarting the render with ctrl + enter keys
+        if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Enter))
+        {
+            bucketScheduler_.stopRenderBuckets();
+            Color clear_color{0, 0, 0, 0};
+            framebuffer_.clear(clear_color);
+            bucketScheduler_.startRenderBuckets();
+        }
+
+
          // converting the display pipeline texture into imTextureID for ImGui
         // the static cast unwraps the vk::DescriptorSet into VkDescriptorSet (raw c handle)
         VkDescriptorSet descriptor_set = static_cast<VkDescriptorSet>(displayPipeline_->getImGuiDescriptorSet());
@@ -114,27 +133,9 @@ void Application::mainLoop()
         renderView_.draw(image_size, texture_id);
         controlPanel_.draw();
         // temporary call for demo window, this will be discared later
-        ImGui::ShowDemoWindow();
+        // ImGui::ShowDemoWindow();
 
         displayPipeline_->drawFrame(framebuffer_);
-    }
-}
-
-
-void Application::drawTextPattern()
-{
-    for (int y = 0; y < framebuffer_.getHeight(); y++)
-    {
-        for (int x = 0; x < framebuffer_.getWidth(); x++)
-        {
-            Color color{
-                .r = static_cast<uint8_t>(255* x/ (framebuffer_.getWidth() -1)),
-                .g = static_cast<uint8_t>(255* y/ (framebuffer_.getHeight() -1)),
-                .b = 0,
-                .a = 255
-            };
-            framebuffer_.setPixel(x, y, color);
-        }
     }
 }
 

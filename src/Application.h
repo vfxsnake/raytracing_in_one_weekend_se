@@ -34,7 +34,6 @@ private:
 
     void initVulkan();
 
-    void drawTextPattern();
     Color patternAtPixelCoord(int x, int y) const;
 
     static constexpr uint32_t WINDOW_WIDTH = 1600;

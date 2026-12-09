@@ -19,12 +19,12 @@ the reference it will be validated against. *The Next Week* and *The Rest of You
 
 ## Current status
 
-**As of 2026-12-07 — Phase 0 in progress: the ImGui render view is complete (dockable 1:1 render-view panel with zoom, Controls panel, live render resolution); the progressive display is under way — `BucketScheduler` (worker pool on an atomic ticket counter) and `BucketRenderer` (`src/renderer/`, bucket grid + per-bucket pixel loop) are wired into `Application`: the test pattern now fills in bucket by bucket across the worker pool while the window stays responsive. Restart on resolution change comes next.**
+**As of 2026-12-08 — Phase 0 complete: the test pattern fills in bucket by bucket across a worker pool while the window stays responsive; a resolution change cancels and restarts the render, Esc stops it, Ctrl+Enter clears and restarts it, and closing mid-render exits cleanly — validation clean on WSL and Windows. Chapter 3 (The vec3 Class) is next, with Chapter 2 folded in.**
 
 - **Setup: complete.** Template applied; Snake Engine added as a submodule; display seed (Vulkan
   framebuffer upload + fullscreen quad, gradient test pattern) copied from
   [tiny_render_se](https://github.com/vfxsnake/tiny_render_se) at its Phase 0.4 commit. Builds and shows the gradient on WSL and Windows.
-- **Phase 0 — Progressive display: in progress.** Milestone 0.1 (the framebuffer shown in a docked
+- **Phase 0 — Progressive display: complete.** Milestone 0.1 (the framebuffer shown in a docked
   Dear ImGui render-view window with dockable control panels) complete: ImGui `v1.93.0-docking` fetched and
   built as a library on WSL and Windows; an `ImGuiLayer` class (context + GLFW/Vulkan backend lifetime,
   per-frame begin / record hooks) is wired into the frame loop; a pass-through dockspace covers the window
@@ -47,10 +47,14 @@ the reference it will be validated against. *The Next Week* and *The Rest of You
   grid in `updateBucketRenderer(bucket_size)`, and turns an index into a pixel rectangle clamped at the image border.
   Both are wired into `Application`: the per-pixel test pattern is a `const` member passed as a `[this]` lambda,
   `run()` starts the pool and returns straight into the main loop, and the image fills in row by row of buckets
-  (a temporary 10 ms per-bucket delay makes it visible) on WSL. Next: restart on resolution change, then clean exit.
+  (a temporary 10 ms per-bucket delay makes it visible). `stopRenderBuckets()` requests stop on every worker, then
+  joins them by clearing the `jthread` vector. A resolution change runs stop → new framebuffer → bucket grid → start →
+  texture resize; Esc stops the render, Ctrl+Enter stops, clears the framebuffer to transparent and restarts; the
+  destructor stops the pool first. Clean exit mid-render and validation clean in Debug on WSL and Windows.
 - **Chapters 2–13: not started.**
 
-Known gaps: none yet.
+Known gaps: the display upload copies the framebuffer while workers write into it (a data race, accepted for now —
+at worst a partial bucket for one frame).
 
 ---
 
@@ -63,6 +67,8 @@ raytracing_in_one_weekend_se/
 │   ├── Application.h/.cpp     window lifecycle, owns display + tracer
 │   ├── framebuffer/           Framebuffer + Color: the tracer/display boundary
 │   ├── display/               uploads the framebuffer to a texture each frame; ImGui draws it in the render view
+│   ├── scheduler/             BucketScheduler: std::jthread worker pool pulling bucket indices from an atomic counter
+│   ├── renderer/              BucketRenderer: bucket grid + per-bucket pixel loop over an injected per-pixel function
 │   ├── settings/              ViewSettings / RenderSettings: parameter structs owned by Application, edited by the panels
 │   ├── ui/                    ImGuiLayer: Dear ImGui context + GLFW/Vulkan backends; RenderView: render-view panel + zoom; ControlPanel
 │   └── utils/Timer.h
@@ -120,7 +126,7 @@ directory.
 
 | # | Lesson | Status |
 |---|--------|--------|
-| 0 | Progressive display (tracer thread, bucket upload, ImGui, restart on change) | In progress |
+| 0 | Progressive display (tracer thread, bucket upload, ImGui, restart on change) | Complete |
 | 2 | Output an Image | Not started |
 | 3 | The vec3 Class | Not started |
 | 4 | Rays, a Simple Camera, and Background | Not started |

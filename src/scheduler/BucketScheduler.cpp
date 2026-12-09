@@ -54,3 +54,15 @@ void BucketScheduler::executeRender(std::stop_token stop_token)
     }
 
 }
+
+
+void BucketScheduler::stopRenderBuckets()
+{
+    for (auto& worker : workers_)
+    {
+        worker.request_stop();
+    }
+
+    workers_.clear(); // because we are using jthread (join thread) the joining happens at destruction time.
+                      // it does not required an explicit .join() call, as it will happen automatically.
+}

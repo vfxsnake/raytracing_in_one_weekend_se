@@ -14,6 +14,8 @@ public:
 
     void startRenderBuckets();
 
+    void stopRenderBuckets();
+
 private:
     void initializeScheduler();
 
