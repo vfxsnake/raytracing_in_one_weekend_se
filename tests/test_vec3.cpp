@@ -120,11 +120,11 @@ TEST_CASE("11 Point3 is an alias of Vec3", "[vec3]")
 
 // ----------------------------------------- free operators / static functions
 
-TEST_CASE("12 operator<< prints components separated by spaces", "[vec3]")
+TEST_CASE("12 operator<< prints (x, y, z)", "[vec3]")
 {
     std::ostringstream out;
     out << Vec3(1.0, 2.5, -3.0);
-    REQUIRE(out.str() == "1 2.5 -3");
+    REQUIRE(out.str() == "(1, 2.5, -3)");
 }
 
 TEST_CASE("13 operator+ adds component-wise", "[vec3]")

@@ -114,7 +114,7 @@ void Application::mainLoop()
         if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Enter))
         {
             bucketScheduler_.stopRenderBuckets();
-            Color clear_color{0, 0, 0, 0};
+            RGBA_8 clear_color{0, 0, 0, 0};
             framebuffer_.clear(clear_color);
             bucketScheduler_.startRenderBuckets();
         }
@@ -140,12 +140,13 @@ void Application::mainLoop()
 }
 
 
-Color Application::patternAtPixelCoord(int x, int y) const
+RGBA_8 Application::patternAtPixelCoord(int x, int y) const
 {
-    return {
-        .r = static_cast<uint8_t>(255* x/ (framebuffer_.getWidth() -1)),
-        .g = static_cast<uint8_t>(255* y/ (framebuffer_.getHeight() -1)),
-        .b = 0,
-        .a = 255
-    };
+    Color gradient(
+        x / static_cast<double>(framebuffer_.getWidth() -1),
+        y / static_cast<double>(framebuffer_.getHeight() -1),
+        0.0
+    );
+    
+    return RGBA_8::fromColor(gradient);
 }

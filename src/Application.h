@@ -34,7 +34,7 @@ private:
 
     void initVulkan();
 
-    Color patternAtPixelCoord(int x, int y) const;
+    RGBA_8 patternAtPixelCoord(int x, int y) const;
 
     static constexpr uint32_t WINDOW_WIDTH = 1600;
     static constexpr uint32_t WINDOW_HEIGHT = 900;

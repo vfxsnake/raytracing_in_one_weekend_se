@@ -3,14 +3,13 @@
 #include <utility>
 #include <algorithm>
 #include <thread>
-#include <chrono>
 
 #include "framebuffer/Framebuffer.h"
 
 BucketRenderer::BucketRenderer(
     Framebuffer& frame_buffer, 
     int bucket_size,
-    std::function<Color(int, int)> render_function
+    std::function<RGBA_8(int, int)> render_function
 ): 
     framebuffer_(frame_buffer),
     renderFunction_(std::move(render_function))
@@ -40,7 +39,6 @@ int BucketRenderer::getBucketCount() const
 
 void BucketRenderer::renderBucket(int bucket_index)
 {
-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
     int column_index = bucket_index % bucketsPerRow_;
     int row_index = bucket_index / bucketsPerRow_;
 

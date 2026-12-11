@@ -11,9 +11,9 @@ class Framebuffer
 public:
     Framebuffer(int width, int height);
 
-    void clear(const Color& color);
+    void clear(const RGBA_8& color);
     
-    void setPixel(int x, int y, const Color& color);
+    void setPixel(int x, int y, const RGBA_8& color);
     void setDepth(int x, int y, float depth);
     
     float getDepth(int x, int y) const;
@@ -29,6 +29,6 @@ private:
     int width_;
     int height_;
 
-    std::vector<Color> pixels_;
+    std::vector<RGBA_8> pixels_;
     std::vector<float> depth_;
 };

@@ -28,3 +28,4 @@ endfunction()
 
 add_project_test(test_framebuffer ${CMAKE_SOURCE_DIR}/src/framebuffer/Framebuffer.cpp)
 add_project_test(test_vec3)
+add_project_test(test_color)

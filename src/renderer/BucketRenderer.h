@@ -13,7 +13,7 @@ public:
     BucketRenderer(
         Framebuffer& frame_buffer, 
         int bucket_size,
-        std::function<Color(int, int)> render_function
+        std::function<RGBA_8(int, int)> render_function
     );
 
     int getBucketCount() const;
@@ -26,5 +26,5 @@ private:
     int bucketSize_ = 0;
     int bucketsPerRow_ = 0;
     int totalNumberOfBuckets_ = 0;
-    std::function<Color(int, int)> renderFunction_;
+    std::function<RGBA_8(int, int)> renderFunction_;
 };

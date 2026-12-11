@@ -12,9 +12,9 @@ TEST_CASE("Framebuffer check dimensions", "[framebuffer]")
 TEST_CASE("Framebuffer clear color check", "[framebuffer]")
 {
     Framebuffer fb(2,2);
-    fb.clear(Color{255, 128, 0, 1});
+    fb.clear(RGBA_8{255, 128, 0, 1});
     const uint8_t* pixels = fb.getData();
-    const int bytes_per_pixel = sizeof(Color);
+    const int bytes_per_pixel = sizeof(RGBA_8);
     const int total_bytes = fb.getWidth() * fb.getHeight() * bytes_per_pixel;
     for (int i=0; i < total_bytes; i+=bytes_per_pixel)
     {
@@ -29,12 +29,12 @@ TEST_CASE("Framebuffer clear color check", "[framebuffer]")
 TEST_CASE("Framebuffer set color at valid range (index) check", "[framebuffer]")
 {
     Framebuffer fb(3,2);
-    fb.setPixel(0,0, Color{255,128,0,1}); // pixel index 0
-    fb.setPixel(1,1, Color{255,128,0,1}); // pixel index 4
-    fb.setPixel(2,0, Color{255,128,0,1}); // pixel index 2
+    fb.setPixel(0,0, RGBA_8{255,128,0,1}); // pixel index 0
+    fb.setPixel(1,1, RGBA_8{255,128,0,1}); // pixel index 4
+    fb.setPixel(2,0, RGBA_8{255,128,0,1}); // pixel index 2
 
     const uint8_t* pixels = fb.getData();
-    const int bytes_per_pixel = sizeof(Color);
+    const int bytes_per_pixel = sizeof(RGBA_8);
     const int total_bytes = fb.getWidth() * fb.getHeight() * bytes_per_pixel;
     for (int i=0; i < total_bytes; i += bytes_per_pixel)
     {
@@ -61,20 +61,20 @@ TEST_CASE("Framebuffer out of bounds prevents setting color check", "[framebuffe
 {
     Framebuffer fb(2,2);
     // out of bounds on y
-    fb.setPixel(0,-1, Color{255,128,1,10});
-    fb.setPixel(0, 2, Color{255,128,1,10});
+    fb.setPixel(0,-1, RGBA_8{255,128,1,10});
+    fb.setPixel(0, 2, RGBA_8{255,128,1,10});
     
     // out of bounds on z
-    fb.setPixel(-1,0, Color{255,128,1,10});
-    fb.setPixel(2,0, Color{255,128,1,10});
+    fb.setPixel(-1,0, RGBA_8{255,128,1,10});
+    fb.setPixel(2,0, RGBA_8{255,128,1,10});
 
     // out of bound at both axes
-    fb.setPixel(-1,-1, Color{255,128,1,10});
-    fb.setPixel(2,2, Color{255,128,1,10});
+    fb.setPixel(-1,-1, RGBA_8{255,128,1,10});
+    fb.setPixel(2,2, RGBA_8{255,128,1,10});
 
     
     const uint8_t* pixels = fb.getData();
-    const int bytes_per_pixel = sizeof(Color);
+    const int bytes_per_pixel = sizeof(RGBA_8);
     const int total_bytes = fb.getWidth() * fb.getHeight() * bytes_per_pixel;
     
     for (int i=0; i < total_bytes; i+=bytes_per_pixel)

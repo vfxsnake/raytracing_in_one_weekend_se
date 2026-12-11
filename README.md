@@ -19,7 +19,7 @@ the reference it will be validated against. *The Next Week* and *The Rest of You
 
 ## Current status
 
-**As of 2026-12-08 — Phase 0 complete. Chapter 3 (The vec3 Class, Chapter 2 folded in) kicked off: `Vec3` designed and its 21 Catch2 tests written; implementation next.**
+**As of 2026-12-10 — Phase 0 and Chapter 3 (The vec3 Class, Chapter 2 folded in) complete: the book's gradient is computed in linear `Color` doubles and converted to bytes at the framebuffer boundary. Chapter 4 (Rays, a Simple Camera, and Background) is next.**
 
 - **Setup: complete.** Template applied; Snake Engine added as a submodule; display seed (Vulkan
   framebuffer upload + fullscreen quad, gradient test pattern) copied from
@@ -47,16 +47,21 @@ the reference it will be validated against. *The Next Week* and *The Rest of You
   grid in `updateBucketRenderer(bucket_size)`, and turns an index into a pixel rectangle clamped at the image border.
   Both are wired into `Application`: the per-pixel test pattern is a `const` member passed as a `[this]` lambda,
   `run()` starts the pool and returns straight into the main loop, and the image fills in row by row of buckets
-  (a temporary 10 ms per-bucket delay makes it visible). `stopRenderBuckets()` requests stop on every worker, then
+  (a temporary 10 ms per-bucket delay made it visible; removed in Chapter 3). `stopRenderBuckets()` requests stop on every worker, then
   joins them by clearing the `jthread` vector. A resolution change runs stop → new framebuffer → bucket grid → start →
   texture resize; Esc stops the render, Ctrl+Enter stops, clears the framebuffer to transparent and restarts; the
   destructor stops the pool first. Clean exit mid-render and validation clean in Debug on WSL and Windows.
-- **Chapters 2–3 — The vec3 Class: in progress.** Chapter 2 is folded in (the gradient exists; its conversion
+- **Chapters 2–3 — The vec3 Class: complete.** Chapter 2 is folded in (the gradient exists; its conversion
   to bytes lands in Chapter 3). `Vec3` design decided: a header-only `struct` with public `double x, y, z`;
   constructors (default zero, `explicit` single-value splat, three-value); in-place operators and `length` as members;
   binary operators and `<<` free; `dot` / `cross` / `unitVector` as static members (`Vec3::dot`); `Point3` alias;
-  no `operator[]`. `tests/test_vec3.cpp` holds 21 numbered tests, one per item — implementation next.
-- **Chapters 4–13: not started.**
+  no `operator[]`; `<<` prints `(x, y, z)`. Implemented in `src/math/Vec3.h`; `tests/test_vec3.cpp` (21 numbered tests,
+  one per item) passes. The seed's packed byte type is renamed `RGBA_8`; `src/framebuffer/Color.h` holds it, the
+  linear `using Color = Vec3` alias and the conversion `RGBA_8::fromColor` (`255.999 ×` truncation, alpha 255);
+  `tests/test_color.cpp` (6 tests) passes. The per-pixel function now builds `Color(x/(w−1), y/(h−1), 0)` and converts
+  it: the book's gradient (black top-left, yellow bottom-right) fills in bucket by bucket at any resolution.
+- **Chapters 4–13: not started.** Chapter 4 design agreed ahead of kick-off: `Ray` struct, viewport aspect from the
+  real resolution, camera recomputed on every render start, camera as a class.
 
 Known gaps: the display upload copies the framebuffer while workers write into it (a data race, accepted for now —
 at worst a partial bucket for one frame).
@@ -133,7 +138,7 @@ directory.
 |---|--------|--------|
 | 0 | Progressive display (tracer thread, bucket upload, ImGui, restart on change) | Complete |
 | 2 | Output an Image | Folded into 3 |
-| 3 | The vec3 Class | In progress |
+| 3 | The vec3 Class | Complete |
 | 4 | Rays, a Simple Camera, and Background | Not started |
 | 5 | Adding a Sphere | Not started |
 | 6 | Surface Normals and Multiple Objects | Not started |

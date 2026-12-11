@@ -24,7 +24,7 @@ bool Framebuffer::inBounds(int x, int y) const
 }
 
 
-void Framebuffer::setPixel(int x, int y, const Color& color)
+void Framebuffer::setPixel(int x, int y, const RGBA_8& color)
 {
     if (!inBounds(x, y)) return;  // this check can be moved out later for optimizing redundant checks
     
@@ -62,7 +62,7 @@ const uint8_t* Framebuffer::getData() const
 }
 
 
-void Framebuffer::clear(const Color& color)
+void Framebuffer::clear(const RGBA_8& color)
 {
     std::fill(pixels_.begin(), pixels_.end(), color);
     std::fill(depth_.begin(), depth_.end(), 0.0f);
