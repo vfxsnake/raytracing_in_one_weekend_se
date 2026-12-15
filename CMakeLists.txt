@@ -116,6 +116,7 @@ add_executable(${PROJECT_NAME}
     src/framebuffer/Framebuffer.cpp
     src/main.cpp
     src/renderer/BucketRenderer.cpp
+    src/scene/camera/Camera.cpp
     src/scheduler/BucketScheduler.cpp
     src/ui/ImGuiLayer.cpp
     src/ui/RenderView.cpp
