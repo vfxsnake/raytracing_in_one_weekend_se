@@ -9,16 +9,21 @@
 
 #include "ui/ImGuiLayer.h"
 #include "display/DisplayPipeline.h"
-
+#include "tracer/Ray.h"
+#include "tracer/Trace.h"
 
 Application::Application() :
+    camera_(
+        static_cast<double>(renderSettings_.width),
+        static_cast<double>(renderSettings_.height)
+    ),
     framebuffer_(renderSettings_.width, renderSettings_.height),
     bucketRenderer_(
         framebuffer_, 
         renderSettings_.bucketSize, 
         [this](int x, int y)  // lambda function for calling the pattern function.
         {
-            return patternAtPixelCoord(x,y);
+            return rayTrace(x,y);
         }
     ),
     bucketScheduler_(bucketRenderer_),
@@ -92,6 +97,7 @@ void Application::mainLoop()
         )
         {
             bucketScheduler_.stopRenderBuckets();
+            camera_ = Camera(renderSettings_.width, renderSettings_.height);
             framebuffer_ = Framebuffer(
                 static_cast<int>(renderSettings_.width),
                 static_cast<int>(renderSettings_.height)
@@ -140,13 +146,14 @@ void Application::mainLoop()
 }
 
 
-RGBA_8 Application::patternAtPixelCoord(int x, int y) const
+RGBA_8 Application::rayTrace(int x, int y) const
 {
-    Color gradient(
-        x / static_cast<double>(framebuffer_.getWidth() -1),
-        y / static_cast<double>(framebuffer_.getHeight() -1),
-        0.0
+    Ray ray = camera_.emitRay(
+        static_cast<double>(x), 
+        static_cast<double>(y)
     );
+
+    Color gradient = trace(ray);
     
     return RGBA_8::fromColor(gradient);
 }

@@ -12,7 +12,9 @@
 #include "ui/ControlPanel.h"
 #include "settings/Settings.h"
 #include "renderer/BucketRenderer.h"
+#include "scene/camera/Camera.h"
 #include "scheduler/BucketScheduler.h"
+
 
 // forward declarations
 class VulkanContext;
@@ -34,7 +36,7 @@ private:
 
     void initVulkan();
 
-    RGBA_8 patternAtPixelCoord(int x, int y) const;
+    RGBA_8 rayTrace(int x, int y) const;
 
     static constexpr uint32_t WINDOW_WIDTH = 1600;
     static constexpr uint32_t WINDOW_HEIGHT = 900;
@@ -44,6 +46,7 @@ private:
 
     GLFWwindow* window_ = nullptr;
 
+    Camera camera_;
     Framebuffer framebuffer_;
     BucketRenderer bucketRenderer_;
     BucketScheduler bucketScheduler_;

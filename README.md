@@ -19,7 +19,7 @@ the reference it will be validated against. *The Next Week* and *The Rest of You
 
 ## Current status
 
-**As of 2026-12-14 — Phase 0 and Chapter 3 complete. Chapter 4 (Rays, a Simple Camera, and Background) in progress: `Ray` and `Camera` done; the background colour is next.**
+**As of 2026-12-15 — Phase 0, Chapters 3 and 4 complete: every pixel is a camera ray coloured by the sky gradient. Chapter 5 (Adding a Sphere) is next.**
 
 - **Setup: complete.** Template applied; Snake Engine added as a submodule; display seed (Vulkan
   framebuffer upload + fullscreen quad, gradient test pattern) copied from
@@ -60,14 +60,17 @@ the reference it will be validated against. *The Next Week* and *The Rest of You
   linear `using Color = Vec3` alias and the conversion `RGBA_8::fromColor` (`255.999 ×` truncation, alpha 255);
   `tests/test_color.cpp` (6 tests) passes. The per-pixel function now builds `Color(x/(w−1), y/(h−1), 0)` and converts
   it: the book's gradient (black top-left, yellow bottom-right) fills in bucket by bucket at any resolution.
-- **Chapter 4 — Rays, a Simple Camera, and Background: in progress.** `Ray` is an aggregate `struct` in
+- **Chapter 4 — Rays, a Simple Camera, and Background: complete.** `Ray` is an aggregate `struct` in
   `src/tracer/Ray.h` (public `Point3 origin`, `Vec3 direction`, zero by default, direction not normalised) with
   `positionAt(t)` (the book's `at`); `tests/test_ray.cpp` (9 tests) passes. Camera design agreed: `src/scene/camera/Camera`,
   a pinhole with fixed 90° vertical field of view (viewport height 2, focal length 1), aspect from the real resolution.
   The constructor derives the per-cell steps `deltaU_` / `deltaV_` and `topLeftCellCenter_` (the book's `pixel00_loc`);
-  `emitRay(x, y) const` returns the ray from the camera centre through cell (x, y). Compiles; not wired yet — it will be
-  owned by `Application` and rebuilt on every render start. Next: the background colour (the book's `ray_color`).
-- **Chapters 5–13: not started.**
+  `emitRay(x, y) const` returns the ray from the camera centre through cell (x, y). `src/tracer/Trace.h` holds
+  `Color trace(const Ray&)` (the book's `ray_color`, a header-only free function — the one function that returns what a
+  ray sees); today only the miss branch: white → (0.5, 0.7, 1.0) by the normalised direction's y. `Application` owns
+  `camera_` by value; the per-pixel function is `emitRay` → `trace` → `RGBA_8::fromColor`; a resolution change stops the
+  workers, then rebuilds the camera. The sky gradient fills in bucket by bucket at any resolution, without stretch.
+- **Chapter 5 — Adding a Sphere: next.** Chapters 6–13: not started.
 
 Known gaps: the display upload copies the framebuffer while workers write into it (a data race, accepted for now —
 at worst a partial bucket for one frame).
@@ -86,7 +89,8 @@ raytracing_in_one_weekend_se/
 │   ├── scheduler/             BucketScheduler: std::jthread worker pool pulling bucket indices from an atomic counter
 │   ├── renderer/              BucketRenderer: bucket grid + per-bucket pixel loop over an injected per-pixel function
 │   ├── math/                  Vec3 (+ Point3 / Color aliases): value types used everywhere
-│   ├── tracer/                Ray: origin + direction, positionAt(t)
+│   ├── scene/camera/          Camera: resolution → viewport steps; emitRay(x, y)
+│   ├── tracer/                Ray: origin + direction, positionAt(t); Trace: trace(ray) → Color
 │   ├── settings/              ViewSettings / RenderSettings: parameter structs owned by Application, edited by the panels
 │   ├── ui/                    ImGuiLayer: Dear ImGui context + GLFW/Vulkan backends; RenderView: render-view panel + zoom; ControlPanel
 │   └── utils/Timer.h
@@ -147,7 +151,7 @@ directory.
 | 0 | Progressive display (tracer thread, bucket upload, ImGui, restart on change) | Complete |
 | 2 | Output an Image | Folded into 3 |
 | 3 | The vec3 Class | Complete |
-| 4 | Rays, a Simple Camera, and Background | In progress |
+| 4 | Rays, a Simple Camera, and Background | Complete |
 | 5 | Adding a Sphere | Not started |
 | 6 | Surface Normals and Multiple Objects | Not started |
 | 7 | Moving Camera Code Into Its Own Class | Not started |
